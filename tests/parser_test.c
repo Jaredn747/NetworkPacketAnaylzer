@@ -4,6 +4,7 @@
 
 int main(void){
     
+    // this is the Ethernet test
     uint8_t packet[] = {
         0x00, 0x11, 0x22, 0x33, 0x44, 0x55,
         0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB,
@@ -44,7 +45,8 @@ int main(void){
     if(result2 == -1){
         printf("Passed Failed Cases");
     }
-
+    
+    // End of Test
     return 0;
 
 }
