@@ -15,6 +15,8 @@ int main(void){
 
     int result = ParseEther(packet, sizeof(packet), &header);
 
+
+    printf("-----Ethernet Test-----\n");
     if(result != -1){
 
         printf("MAC dest address: ");
@@ -43,10 +45,112 @@ int main(void){
     int result2 = ParseEther(packet, 13, &header);
 
     if(result2 == -1){
-        printf("Passed Failed Cases");
+        printf("Passed Failed Cases\n");
     }
     
     // End of Test
+
+    // IPV4 test
+
+    // ========== IPv4 TEST ==========
+
+    uint8_t ipPacket[] = {
+        0x45, 0x00, 0x00, 0x14,
+        0x00, 0x00, 0x00, 0x00,
+        0x40, 0x11, 0x00, 0x00,
+        192, 168, 1, 10,
+        8, 8, 8, 8
+    };
+
+    IPv4Header ipHeader = {0};
+
+    int resultIP = parse_IPV4(
+        ipPacket,
+        sizeof(ipPacket),
+        &ipHeader
+    );
+
+    // Test 1: Check if parsing succeeded.
+
+        printf("-----IPv4 Test-----\n");
+
+    if (resultIP == 0) {
+        printf("IPv4 Parsing: PASS\n");
+    } else {
+        printf("IPv4 Parsing: FAIL\n");
+    }
+
+    // Test 2: Check IPv4 version.
+    if(ipHeader.version == 4){
+        printf("Version Passed\n");
+    }
+    else{
+        printf("Version Failed\n");
+    }
+
+
+    // Test 3: Check IHL.
+    if(ipHeader.ihl == 5){ 
+        printf("IHL Passed\n");
+    }
+    else{
+        printf("IHL Failed\n");
+    }
+
+
+    // Test 4: Check total length.
+    if(ipHeader.length == 20){ 
+        printf("Passed: Length is at the min\n");
+    }
+    else{
+        printf("Failed: Length is at not the min\n");
+    }
+
+
+    // Test 5: Check TTL.
+    if(ipHeader.ttl == 64){ 
+        printf("Passed TTL\n");
+    }
+    else{
+        printf("Failed TTL\n");
+    }
+
+    // Test 6: Check protocol.
+        if(ipHeader.protocol == 17){ 
+        printf("Passed Protocol\n");
+    }
+    else{
+        printf("Failed Protocol\n");
+    }
+
+
+    // Test 7: Check source IP.
+    if (ipHeader.srcIP[0] == 192 &&
+    ipHeader.srcIP[1] == 168 &&
+    ipHeader.srcIP[2] == 1 &&
+    ipHeader.srcIP[3] == 10) {
+
+    printf("Source IP: PASS\n");
+
+    } else {   
+    printf("Source IP: FAIL\n");
+}
+
+
+    // Test 8: Check destination IP.
+    if (ipHeader.destIP[0] == 8 &&
+    ipHeader.destIP[1] == 8 &&
+    ipHeader.destIP[2] == 8 &&
+    ipHeader.destIP[3] == 8) {
+
+    printf("Destination IP: PASS\n");
+
+    } else {
+    printf("Destination IP: FAIL\n");
+}
+
+    
+
     return 0;
 
 }
