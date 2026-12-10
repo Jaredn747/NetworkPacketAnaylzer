@@ -28,11 +28,24 @@ typedef struct
     
 } IPv4Header;
 
+// TCP Parser
+typedef struct{
+    uint16_t srcPort;
+    uint16_t destPort;
+    uint32_t sequence;
+    uint32_t acknowledgment;
+    uint8_t dataOffset;
+    uint8_t flags;
+    
+} TCPHeader;
 
 // Ethernet
 int ParseEther(const uint8_t *data, size_t length, EthernetHeader *header);
 
 // IPV4
 int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header);
+
+// TCP
+int parse_TCP(const uint8_t *data, size_t length, TCPHeader *header);
 
 #endif

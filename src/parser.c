@@ -57,3 +57,12 @@ int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header){
 
     return 0; // this is temp atm
 }
+
+// TCP
+int parse_TCP(const uint8_t *data, size_t length, TCPHeader *header){
+     
+    if(!data || !header) return -1;
+
+
+}
+
