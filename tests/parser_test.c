@@ -4,7 +4,7 @@
 
 int main(void){
     
-    // this is the Ethernet test
+    // Ethernet test
     uint8_t packet[] = {
         0x00, 0x11, 0x22, 0x33, 0x44, 0x55,
         0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB,
@@ -52,7 +52,7 @@ int main(void){
 
     // IPV4 test
 
-    // ========== IPv4 TEST ==========
+    //  IPv4 TEST 
 
     uint8_t ipPacket[] = {
         0x45, 0x00, 0x00, 0x14,
@@ -148,6 +148,18 @@ int main(void){
     } else {
     printf("Destination IP: FAIL\n");
 }
+
+
+    // INVALID IPv4 TESTS 
+
+    int resultShort = parse_IPV4(ipPacket, 19, &ipHeader);
+
+    if (resultShort == -1) {
+        printf("Short Packet: PASS\n");
+    } else {
+        printf("Short Packet: FAIL\n");
+    }
+
 
     
 
