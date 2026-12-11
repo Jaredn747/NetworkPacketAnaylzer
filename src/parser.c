@@ -62,6 +62,32 @@ int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header){
 int parse_TCP(const uint8_t *data, size_t length, TCPHeader *header){
      
     if(!data || !header) return -1;
+    if(length < TCP_SIZE) return -1;
+
+    header->srcPort = (data[0] << 8) | data[1];
+    header->destPort = (data[2] << 8) | data[3];
+
+    header->sequence = ((uint32_t)data[4] << 24) | (data[5] << 16) | (data[6] << 8) | data[7];
+    
+    header->acknowledgment = ((uint32_t)data[8] << 24) | (data[9] << 16) | (data[10] << 8) | data[11];
+
+    header->dataOffset = data[12] >> 4;
+
+    if(header->dataOffset < 5){
+        return -1;
+    }
+
+    size_t header_size = header->dataOffset * 4;
+
+    if(header_size > length) return -1;
+
+
+    header->flags = data[13];
+
+
+
+    return 0;
+
 
 
 }

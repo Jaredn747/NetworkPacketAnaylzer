@@ -4,6 +4,7 @@
 #include <stddef.h>
 #define BUF_SIZE 14
 #define IPV4_SIZE 20 // this is the minimum for size
+#define TCP_SIZE 20 // minimun size for it
 
 
 // Ethernet Parser..
@@ -30,10 +31,10 @@ typedef struct
 
 // TCP Parser
 typedef struct{
-    uint16_t srcPort;
-    uint16_t destPort;
-    uint32_t sequence;
-    uint32_t acknowledgment;
+    uint16_t srcPort; // this is 0-1 bytes............
+    uint16_t destPort; // 2-3
+    uint32_t sequence; // 4-7
+    uint32_t acknowledgment; // 8-11
     uint8_t dataOffset;
     uint8_t flags;
     
