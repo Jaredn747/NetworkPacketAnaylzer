@@ -16,7 +16,7 @@ int main(void){
     int result = ParseEther(packet, sizeof(packet), &header);
 
 
-    printf("-----Ethernet Test-----\n");
+    printf("\n-----Ethernet Test-----\n");
     if(result != -1){
 
         printf("MAC dest address: ");
@@ -41,11 +41,14 @@ int main(void){
         printf("\nPassed\n");
     }
 
-    
+    // Failed test cases
+
+    printf("\n-----Failed Ethernet Test Cases-----\n");
+
     int result2 = ParseEther(packet, 13, &header);
 
     if(result2 == -1){
-        printf("Passed Failed Cases\n");
+        printf("Passed Short Packet\n");
     }
     
     // End of Test
@@ -72,7 +75,7 @@ int main(void){
 
     // Test 1: Check if parsing succeeded.
 
-        printf("-----IPv4 Test-----\n");
+        printf("\n-----IPv4 Test-----\n");
 
     if (resultIP == 0) {
         printf("IPv4 Parsing: PASS\n");
@@ -150,18 +153,78 @@ int main(void){
 }
 
 
-    // INVALID IPv4 TESTS 
+    // Failed IPv4 TESTS 
 
     int resultShort = parse_IPV4(ipPacket, 19, &ipHeader);
+    printf("\n-----Failed IPV4 Test Cases-----\n ");
 
     if (resultShort == -1) {
         printf("Short Packet: PASS\n");
     } else {
         printf("Short Packet: FAIL\n");
     }
-
-
     
+    // TCP Tests
+    
+    uint8_t tcpPacket[] = {
+        0x1F, 0x90, 0x01, 0xBB,
+        0x00, 0x00, 0x00, 0x01,
+        0x00, 0x00, 0x00, 0x02,
+        0x50, 0x12, 0x20, 0x00,
+        0x00, 0x00, 0x00, 0x00
+    };
+
+
+    TCPHeader tcpHeader = {0};
+
+    printf("\n-----TCP Tests-----");
+
+    int resultTcp = parse_TCP(tcpPacket, sizeof(tcpPacket), &tcpHeader);
+    
+    if(resultTcp == 0) printf("\nPassed!\n");
+
+    if(tcpHeader.srcPort == 8080) {
+        printf("Passed srcPort\n");
+    }
+    else{
+        printf("Failed srcPort\n");
+    }
+
+    if(tcpHeader.destPort == 443){
+         printf("Passed destPort\n");
+    }
+    else{
+        printf("Failed destPort\n");
+    }
+    if(tcpHeader.sequence == 1){
+         printf("Passed sequence\n");
+    }
+    else{
+        printf("Failed sequence\n");
+    }
+
+    if(tcpHeader.acknowledgment == 2){
+         printf("Passed acknowledgment\n");
+    }
+    else{
+        printf("Failed acknowledgment\n");
+    }
+
+    if(tcpHeader.dataOffset == 5){
+         printf("Passed dataOffset\n");
+    }
+    else{
+        printf("Failed dataOffset\n");
+    }
+
+    if(tcpHeader.flags == 0x12){
+         printf("Passed Flags\n");
+    }
+    else{
+        printf("Failed Flags\n");
+    }
+
+
 
     return 0;
 
