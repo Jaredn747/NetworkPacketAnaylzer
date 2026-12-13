@@ -53,9 +53,9 @@ int main(void){
     
     // End of Test
 
-    // IPV4 test
 
     //  IPv4 TEST 
+    printf("\n-----IPv4 Test-----\n");
 
     uint8_t ipPacket[] = {
         0x45, 0x00, 0x00, 0x14,
@@ -73,9 +73,7 @@ int main(void){
         &ipHeader
     );
 
-    // Test 1: Check if parsing succeeded.
-
-        printf("\n-----IPv4 Test-----\n");
+    //  Check if parsing succeeded.
 
     if (resultIP == 0) {
         printf("IPv4 Parsing: PASS\n");
@@ -83,7 +81,7 @@ int main(void){
         printf("IPv4 Parsing: FAIL\n");
     }
 
-    // Test 2: Check IPv4 version.
+    //  Check IPv4 version.
     if(ipHeader.version == 4){
         printf("Version Passed\n");
     }
@@ -92,7 +90,7 @@ int main(void){
     }
 
 
-    // Test 3: Check IHL.
+    //  Check IHL.
     if(ipHeader.ihl == 5){ 
         printf("IHL Passed\n");
     }
@@ -101,7 +99,7 @@ int main(void){
     }
 
 
-    // Test 4: Check total length.
+    // Check total length.
     if(ipHeader.length == 20){ 
         printf("Passed: Length is at the min\n");
     }
@@ -110,7 +108,7 @@ int main(void){
     }
 
 
-    // Test 5: Check TTL.
+    // Check TTL.
     if(ipHeader.ttl == 64){ 
         printf("Passed TTL\n");
     }
@@ -118,7 +116,7 @@ int main(void){
         printf("Failed TTL\n");
     }
 
-    // Test 6: Check protocol.
+    //  Check protocol.
         if(ipHeader.protocol == 17){ 
         printf("Passed Protocol\n");
     }
@@ -127,7 +125,7 @@ int main(void){
     }
 
 
-    // Test 7: Check source IP.
+    //  Check source IP.
     if (ipHeader.srcIP[0] == 192 &&
     ipHeader.srcIP[1] == 168 &&
     ipHeader.srcIP[2] == 1 &&
@@ -140,7 +138,7 @@ int main(void){
 }
 
 
-    // Test 8: Check destination IP.
+    // Check destination IP.
     if (ipHeader.destIP[0] == 8 &&
     ipHeader.destIP[1] == 8 &&
     ipHeader.destIP[2] == 8 &&
@@ -165,7 +163,10 @@ int main(void){
     }
     
     // TCP Tests
-    
+
+
+    printf("\n-----TCP Tests-----");
+
     uint8_t tcpPacket[] = {
         0x1F, 0x90, 0x01, 0xBB,
         0x00, 0x00, 0x00, 0x01,
@@ -177,7 +178,6 @@ int main(void){
 
     TCPHeader tcpHeader = {0};
 
-    printf("\n-----TCP Tests-----");
 
     int resultTcp = parse_TCP(tcpPacket, sizeof(tcpPacket), &tcpHeader);
     
@@ -224,8 +224,94 @@ int main(void){
         printf("Failed Flags\n");
     }
 
+    // UDP Testing
+    printf("\n-----UDP Testing-----\n");
 
+    uint8_t udppacket[] = {
+        0x1F, 0x90, 0x00, 0x35,
+        0x00, 0x08, 0x00, 0x00
+    };
 
+     UDPHeader udpHeader = {0};
+
+    int udpresult = parse_UDP(udppacket, sizeof(udppacket), &udpHeader);
+
+    if(udpresult == 0){
+        printf("Passed the UDP\n");
+    }
+    else{
+        printf("Failed the UDP\n");
+    }
+
+    if(udpHeader.srcPort == 8080){
+        printf("Passed srcPort\n");
+    }
+    else{
+        printf("Failed srcPort\n");
+    }
+
+    if(udpHeader.destPort == 53){
+        printf("Passed destPort\n");
+    }
+    else{
+        printf("Failed destPort\n");
+    }
+
+    if(udpHeader.length == 8){
+        printf("Passed Length\n");
+    }
+    else{
+        printf("Failed Length\n");
+    }
+
+    if(udpHeader.checksum == 0){
+        printf("Passed checksum\n");
+    }
+    else{
+        printf("Failed checksum\n");
+    }
+
+    // ICMP Test
+
+    printf("\n-----ICMP Test-----\n");
+    
+    uint8_t icmpPacket[] = {
+        0x08, 0x00, 0x00, 0x00,
+        0x12, 0x34, 0x00, 0x01
+    };
+
+    ICMPHeader icmpHeader = {0};
+
+    int icmpResult = parse_ICMP(icmpPacket, sizeof(icmpPacket), &icmpHeader);
+
+    if(icmpResult == 0){
+        printf("Passed the ICMP\n");
+    }
+    else{
+        printf("Failed the ICMP\n");
+    }
+
+    if(icmpHeader.type == 8){
+        printf("Passed the type\n");
+    }
+    else{
+        printf("Failed the type\n");
+    }
+
+    if(icmpHeader.code == 0){
+        printf("Passed the code\n");
+    }
+    else{
+        printf("Failed the code\n");
+    }
+
+    if(icmpHeader.checksum == 0){
+        printf("Passed the checksum\n");
+    }
+    else{
+        printf("Failed the checksum\n");
+    }
+    
     return 0;
 
 }
