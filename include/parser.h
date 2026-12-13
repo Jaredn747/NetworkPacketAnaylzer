@@ -5,6 +5,9 @@
 #define BUF_SIZE 14
 #define IPV4_SIZE 20 // this is the minimum for size
 #define TCP_SIZE 20 // minimun size for it
+#define UDP_SIZE 8 // Minimum size
+#define ICMP_SIZE 4 // Minimum size
+
 
 
 // Ethernet Parser..
@@ -31,14 +34,31 @@ typedef struct
 
 // TCP Parser
 typedef struct{
-    uint16_t srcPort; // this is 0-1 bytes............
+    uint16_t srcPort; // 0-1
     uint16_t destPort; // 2-3
     uint32_t sequence; // 4-7
     uint32_t acknowledgment; // 8-11
-    uint8_t dataOffset;
-    uint8_t flags;
+    uint8_t dataOffset; // 12
+    uint8_t flags; // 13
     
 } TCPHeader;
+
+// UCP Parser
+typedef struct {
+    uint16_t srcPort; // 0-1
+    uint16_t destPort; // 2-3
+    uint16_t length; // 4-5
+    uint16_t checksum; // 6-7
+} UDPHeader;
+
+//ICMP Parser
+typedef struct {
+    uint8_t type; // 0
+    uint8_t code; // 1
+    uint16_t checksum; // 2-3
+} ICMPHeader;
+
+
 
 // Ethernet
 int ParseEther(const uint8_t *data, size_t length, EthernetHeader *header);
@@ -48,5 +68,12 @@ int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header);
 
 // TCP
 int parse_TCP(const uint8_t *data, size_t length, TCPHeader *header);
+
+// UDP
+int parse_UDP(const uint8_t *data, size_t length, UDPHeader *header);
+
+//ICMP
+int parse_ICMP(const uint8_t *data, size_t length, ICMPHeader *header);
+
 
 #endif

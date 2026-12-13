@@ -87,8 +87,41 @@ int parse_TCP(const uint8_t *data, size_t length, TCPHeader *header){
 
 
     return 0;
+}
 
 
+int parse_UDP(const uint8_t *data, size_t length, UDPHeader *header){
+    if(!data || !header) return -1;
+    if(length < UDP_SIZE) return -1;
+
+    header->srcPort = data[0] << 8 | data[1];
+
+    header->destPort = data[2] << 8 | data[3];
+
+    header->length = data[4] << 8 | data[5];
+
+    if(header->length > length) return -1;
+    if(header->length < UDP_SIZE) return -1;
+
+    header->checksum = data[6] << 8 | data[7];
+
+    return 0;
 
 }
+
+int parse_ICMP(const uint8_t *data, size_t length, ICMPHeader *header){
+
+    if(!data || !header) return -1;
+    if(length < ICMP_SIZE) return -1;
+
+    header->type = data[0];
+    header->code = data [1];
+
+    header->checksum = data[2] << 8 | data[3];
+
+    return 0;
+
+    
+}
+
 
