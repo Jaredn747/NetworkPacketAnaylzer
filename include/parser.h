@@ -6,7 +6,7 @@
 #define IPV4_SIZE 20 // this is the minimum for size
 #define TCP_SIZE 20 // minimun size for it
 #define UDP_SIZE 8 // Minimum size
-#define ICMP_MIN_SIZE 4 // Minimum size
+#define ICMP_SIZE 4 // Minimum size
 
 
 
@@ -53,9 +53,9 @@ typedef struct {
 
 //ICMP Parser
 typedef struct {
-    uint8_t type;
-    uint8_t code;
-    uint16_t checksum;
+    uint8_t type; // 0
+    uint8_t code; // 1
+    uint16_t checksum; // 2-3
 } ICMPHeader;
 
 

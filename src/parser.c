@@ -109,6 +109,19 @@ int parse_UDP(const uint8_t *data, size_t length, UDPHeader *header){
 
 }
 
-int parse_ICMP(const uint8_t *data, size_t length, ICMPHeader *header);
+int parse_ICMP(const uint8_t *data, size_t length, ICMPHeader *header){
+
+    if(!data || !header) return -1;
+    if(length < ICMP_SIZE) return -1;
+
+    header->type = data[0];
+    header->code = data [1];
+
+    header->checksum = data[2] << 8 | data[3];
+
+    return 0;
+
+    
+}
 
 
