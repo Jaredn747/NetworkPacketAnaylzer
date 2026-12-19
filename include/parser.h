@@ -61,7 +61,7 @@ typedef struct {
 
 
 // Ethernet
-int ParseEther(const uint8_t *data, size_t length, EthernetHeader *header);
+int parseEther(const uint8_t *data, size_t length, EthernetHeader *header);
 
 // IPV4
 int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header);
