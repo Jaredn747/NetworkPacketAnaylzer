@@ -13,7 +13,7 @@ int main(void){
 
     EthernetHeader header = {0};
 
-    int result = ParseEther(packet, sizeof(packet), &header);
+    int result = parseEther(packet, sizeof(packet), &header);
 
 
     printf("\n-----Ethernet Test-----\n");
@@ -45,7 +45,7 @@ int main(void){
 
     printf("\n-----Failed Ethernet Test Cases-----\n");
 
-    int result2 = ParseEther(packet, 13, &header);
+    int result2 = parseEther(packet, 13, &header);
 
     if(result2 == -1){
         printf("Passed Short Packet\n");
@@ -75,7 +75,7 @@ int main(void){
 
     //  Check if parsing succeeded.
 
-    if (resultIP == 0) {
+    if (resultIP == 1) {
         printf("IPv4 Parsing: PASS\n");
     } else {
         printf("IPv4 Parsing: FAIL\n");
@@ -181,7 +181,7 @@ int main(void){
 
     int resultTcp = parse_TCP(tcpPacket, sizeof(tcpPacket), &tcpHeader);
     
-    if(resultTcp == 0) printf("\nPassed!\n");
+    if(resultTcp == 1) printf("\nPassed!\n");
 
     if(tcpHeader.srcPort == 8080) {
         printf("Passed srcPort\n");
@@ -236,7 +236,7 @@ int main(void){
 
     int udpresult = parse_UDP(udppacket, sizeof(udppacket), &udpHeader);
 
-    if(udpresult == 0){
+    if(udpresult == 1){
         printf("Passed the UDP\n");
     }
     else{
@@ -284,7 +284,7 @@ int main(void){
 
     int icmpResult = parse_ICMP(icmpPacket, sizeof(icmpPacket), &icmpHeader);
 
-    if(icmpResult == 0){
+    if(icmpResult == 1){
         printf("Passed the ICMP\n");
     }
     else{

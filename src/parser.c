@@ -1,8 +1,9 @@
 #include "../include/parser.h"
 
-int ParseEther(const uint8_t *data, size_t length, EthernetHeader *header){
+int parseEther(const uint8_t *data, size_t length, EthernetHeader *header){
     // if the packet is good?
     if(!data || !header) return -1;
+
 
     if(length < BUF_SIZE) return -1;
 
@@ -16,7 +17,7 @@ int ParseEther(const uint8_t *data, size_t length, EthernetHeader *header){
 
     header->etherType = ((data[12] << 8) | data[13]);
 
-    return 0; 
+    return 1; 
 }
 
 int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header){
@@ -55,7 +56,7 @@ int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header){
         header->destIP[i] = data[16 + i];
     }
 
-    return 0; // this is temp atm
+    return 1; // this is temp atm
 }
 
 // TCP
@@ -86,7 +87,7 @@ int parse_TCP(const uint8_t *data, size_t length, TCPHeader *header){
 
 
 
-    return 0;
+    return 1;
 }
 
 
@@ -105,7 +106,7 @@ int parse_UDP(const uint8_t *data, size_t length, UDPHeader *header){
 
     header->checksum = data[6] << 8 | data[7];
 
-    return 0;
+    return 1;
 
 }
 
@@ -119,7 +120,7 @@ int parse_ICMP(const uint8_t *data, size_t length, ICMPHeader *header){
 
     header->checksum = data[2] << 8 | data[3];
 
-    return 0;
+    return 1;
 
     
 }
