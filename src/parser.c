@@ -56,7 +56,7 @@ int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header){
         header->destIP[i] = data[16 + i];
     }
 
-    return 1; // this is temp atm
+    return 1; 
 }
 
 // TCP
