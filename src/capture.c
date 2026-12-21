@@ -43,7 +43,7 @@ int read_pcap_file(const char *filename)
         int result = pcap_next_ex(capture, &packetHeader, &packetData);
 
         if(result == 1){
-            printf("Packet length: %u bytes\n", packetHeader->caplen);
+            printf("Packet length: %u bytes\n\n", packetHeader->caplen);
 
             EthernetHeader ethernet;
 
@@ -56,8 +56,9 @@ int read_pcap_file(const char *filename)
                     printf("IPv4 detected\n");
                     IPv4Header iPv4;
 
-                    int ipv4Status = parse_IPV4(packetData + 14, packetHeader->caplen - 14, &iPv4);
+                    int ipv4Status = parse_IPV4(packetData + 14, packetHeader->caplen - 14, &iPv4);\
 
+                    
                     if(ipv4Status == 1){
                         printf("IPV4 parsed succesfully\n");
 
@@ -65,7 +66,11 @@ int read_pcap_file(const char *filename)
 
                         size_t offset = 14 + ipv4HeaderSize; // where does the TCP, UDP, or ICMP begins
 
-
+                        if(iPv4.fragmentOffset > 0){
+                            printf("Later iPv4 Fragment Detected\n");
+                        }
+                        else
+                        {
                         if(iPv4.protocol == 6){
                             printf("TCP Detected\n");
 
@@ -120,6 +125,7 @@ int read_pcap_file(const char *filename)
                             printf("Other IPv4 protocol: %u\n", iPv4.protocol);
 
                         }
+                    }
                     }
                     else{
                         printf("There is an error parsing IPV4\n");
