@@ -44,6 +44,10 @@ int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header){
 
     header->length = newLength;
 
+    uint16_t flagsAndOffset = ((uint16_t)data[6] << 8) | data[7];
+
+    header->fragmentOffset = flagsAndOffset & 0x1FFF;
+
     header->ttl = data[8];
 
     header->protocol = data[9];
@@ -56,7 +60,7 @@ int parse_IPV4(const uint8_t *data, size_t length, IPv4Header *header){
         header->destIP[i] = data[16 + i];
     }
 
-    return 1; // this is temp atm
+    return 1; 
 }
 
 // TCP

@@ -16,19 +16,16 @@ int read_pcap_file(const char *filename)
     pcap_t *capture = pcap_open_offline(filename, errbuf);
 
 
-    // 4. Check whether the file opened.
     if(!capture) {
         printf("Error opening PCAP: %s\n", errbuf);
         return -1;
     }
 
 
-    // 5. Check the file's link-layer type.
-    //    For now, support Ethernet captures.
     int type = pcap_datalink(capture); // to get the type of it 
 
     if(type != DLT_EN10MB){
-        printf("Unsupported link-layer type");
+        printf("Unsupported link-layer type\n");
         pcap_close(capture);
 
         return -1;
@@ -46,35 +43,119 @@ int read_pcap_file(const char *filename)
         int result = pcap_next_ex(capture, &packetHeader, &packetData);
 
         if(result == 1){
-            printf("Packet length: %u bytes\n", packetHeader->caplen);
+            printf("Packet length: %u bytes\n\n", packetHeader->caplen);
 
             EthernetHeader ethernet;
 
             int status = parseEther(packetData, packetHeader->caplen, &ethernet);
 
-        if(status == 1){
-            printf("Ethernet packet parsed successfully\n");
-            }
-        else{
-            printf("Failed to parse Ethernet packet\n");
+            if(status == 1){
+                printf("Ethernet packet parsed successfully\n");
 
+                if(ethernet.etherType == 0x800){
+                    printf("IPv4 detected\n");
+                    IPv4Header iPv4;
+
+                    int ipv4Status = parse_IPV4(packetData + 14, packetHeader->caplen - 14, &iPv4);\
+
+                    
+                    if(ipv4Status == 1){
+                        printf("IPV4 parsed succesfully\n");
+
+                        size_t ipv4HeaderSize = iPv4.ihl * 4; // calculate the header size
+
+                        size_t offset = 14 + ipv4HeaderSize; // where does the TCP, UDP, or ICMP begins
+
+                        if(iPv4.fragmentOffset > 0){
+                            printf("Later iPv4 Fragment Detected\n");
+                        }
+                        else
+                        {
+                        if(iPv4.protocol == 6){
+                            printf("TCP Detected\n");
+
+                            TCPHeader TCP;
+
+                            int tcpStatus = parse_TCP(packetData + offset, 
+                               iPv4.length - ipv4HeaderSize, &TCP);
+
+                            if(tcpStatus == 1){
+                                printf("TCP Parser is Successful\n");
+                            }
+                            else{
+                                printf("TCP Parser is not Successful\n");
+                            }
+
+                        }
+                        else if(iPv4.protocol == 17){
+                            printf("UDP Detected\n");
+
+
+                            UDPHeader UDP;
+
+                            int udpStatus = parse_UDP(packetData + offset, 
+                               iPv4.length - ipv4HeaderSize, &UDP);
+
+                            if(udpStatus == 1){
+                                printf("UDP Parser is Successful\n");
+                            }
+                            else{
+                                printf("UDP Parser is not Successful\n");
+                            }
+
+                        }
+                        else if(iPv4.protocol == 1){
+                            printf("ICMP Detected\n");
+
+                            ICMPHeader icmp;
+
+                            int icmpStatus = parse_ICMP(packetData + offset, 
+                                iPv4.length - ipv4HeaderSize, &icmp);
+
+
+                            if(icmpStatus == 1){
+                                printf("ICMP Parser is Successful\n");
+                            }
+                            else{
+                                printf("ICMP Parser is not Successful\n");
+                            }
+
+                        }
+                        else{
+                            printf("Other IPv4 protocol: %u\n", iPv4.protocol);
+
+                        }
+                    }
+                    }
+                    else{
+                        printf("There is an error parsing IPV4\n");
+                    }
+                }
+                else {
+                printf("Not detected IPv4 packet\n");
+                }
+
+                }
+            else {
+                printf("Failed to parse Ethernet packet status: %d\n", status);
+
+                }
+            }
+            else if(result == -1){
+                printf("Error with reading pcap file\n");
+                final_status = -1;
+                break;
+            }
+            else if(result == -2){
+                printf("End of the pcap file\n");
+                break;
+            }
+            else{
+                printf("Unknown Error need to look ASAP code: %d\n", result);
+                final_status = -1;
+                break;
             }
         }
-        else if(result == -1){
-            printf("Error with reading pcap file\n");
-            final_status = -1;
-            break;
-        }
-        else if(result == -2){
-            printf("End of the pcap file\n");
-            break;
-        }
-        else{
-            printf("Unknown Error need to look ASAP code: %d\n", result);
-            final_status = -1;
-            break;
-        }
-    }
 
     pcap_close(capture);
 
