@@ -1,0 +1,45 @@
+
+# Compiled C files
+*.o
+*.obj
+
+# Executables
+*.exe
+*.out
+/capture_test
+/parser_test
+/pcap_check
+/capture_test_all
+
+# Libraries
+*.a
+*.so
+*.dylib
+*.dll
+
+# Build folders
+build/
+dist/
+
+# Debug files
+*.dSYM/
+*.log
+core.*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Editor temporary files
+*.swp
+*~
+
+# Local VS Code settings
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Keep sample packet captures tracked
+# Do not ignore samples/*.pcap
