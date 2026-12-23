@@ -12,7 +12,7 @@ endif
 CFLAGS = -Wall -Wextra -Iinclude
 LDLIBS = -lpcap
 
-SOURCES = src/capture.c src/parser.c
+SOURCES = src/capture.c src/parser.c src/statistics.c
 TARGET = capture_test$(EXE)
 
 .PHONY: all test clean
