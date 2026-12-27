@@ -27,3 +27,9 @@ test: $(TARGET)
 
 clean:
 	rm -f capture_test capture_test.exe
+
+.PHONY: gui
+
+gui:
+	clang -Wall -Wextra -Iinclude -I/opt/homebrew/opt/raylib/include tests/gui_test.c src/gui.c src/capture.c src/parser.c src/statistics.c -L/opt/homebrew/opt/raylib/lib -lraylib -lpcap -framework Cocoa -framework IOKit -framework CoreVideo -framework OpenGL -o gui_test
+	./gui_test
