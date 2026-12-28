@@ -10,14 +10,31 @@ void run_gui(void)
 {
 
     NetworkStats stats = {0};
-
-    int status = read_pcap_file_with_stats("samples/normal_traffic.pcap", &stats);
+    char filename[256] = "samples/normal_traffic.pcap";
+   read_pcap_file_with_stats(filename, &stats);
 
     InitWindow(1000, 850, "Network Packet Anaylzer");
 
     SetTargetFPS(60);
 
     while (!WindowShouldClose()) {
+
+    if(IsFileDropped()){
+
+        FilePathList files = LoadDroppedFiles();
+
+        if(files.count > 0){
+            
+            NetworkStats newStats = {0};
+
+            int result = read_pcap_file_with_stats(files.paths[0], &newStats);
+
+            if(result == 0){
+                stats = newStats;
+            }
+        }
+        UnloadDroppedFiles(files);
+    }
 
     BeginDrawing();
 
@@ -92,6 +109,7 @@ void run_gui(void)
     if (protocolTotal > 0)
     {
         DrawRectangle(712, 208,
+
             (int)(220.0 * stats.tcpPackets / protocolTotal),
             18, BLUE);
 
@@ -112,6 +130,5 @@ void run_gui(void)
 
     EndDrawing();
 }
-    WindowShouldClose();
-
+CloseWindow();
 }
