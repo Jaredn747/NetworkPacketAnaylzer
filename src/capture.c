@@ -5,10 +5,10 @@
 #include "parser.h"
 #include "statistics.h"
 
-int read_pcap_file(const char *filename)
+int read_pcap_file_with_stats(const char *filename, NetworkStats *stats)
 {
     
-    if(!filename) return -1;
+    if(!filename || !stats) return -1;
 
 
     char errbuf[PCAP_ERRBUF_SIZE]; // This is to keep the error
@@ -39,7 +39,6 @@ int read_pcap_file(const char *filename)
 
     int final_status = 0;
 
-    NetworkStats stats = {0};
     
     while(1){
         int result = pcap_next_ex(capture, &packetHeader, &packetData);
@@ -47,7 +46,7 @@ int read_pcap_file(const char *filename)
         if(result == 1){
             printf("Packet length: %u bytes\n\n", packetHeader->caplen);
 
-            stats.totalPackets++;
+            stats->totalPackets++;
 
             EthernetHeader ethernet;
 
@@ -56,7 +55,7 @@ int read_pcap_file(const char *filename)
             if(status == 1){
                 printf("Ethernet packet parsed successfully\n");
 
-                stats.ethernetPackets++;
+                stats->ethernetPackets++;
 
                 if(ethernet.etherType == 0x800){
                     printf("IPv4 detected\n");
@@ -67,7 +66,7 @@ int read_pcap_file(const char *filename)
                     if(ipv4Status == 1){
                         printf("IPV4 parsed succesfully\n");
 
-                        stats.ipv4Packets++;
+                        stats->ipv4Packets++;
 
                         size_t ipv4HeaderSize = iPv4.ihl * 4; // calculate the header size
 
@@ -88,11 +87,11 @@ int read_pcap_file(const char *filename)
 
                             if(tcpStatus == 1){
                                 printf("TCP Parser is Successful\n");
-                                stats.tcpPackets++;
+                                stats->tcpPackets++;
                             }
                             else{
                                 printf("TCP Parser is not Successful\n");
-                                stats.invalidPackets++;
+                                stats->invalidPackets++;
                             }
 
                         }
@@ -106,11 +105,11 @@ int read_pcap_file(const char *filename)
 
                             if(udpStatus == 1){
                                 printf("UDP Parser is Successful\n");
-                                stats.udpPackets++;
+                                stats->udpPackets++;
                             }
                             else{
                                 printf("UDP Parser is not Successful\n");
-                                stats.invalidPackets++;
+                                stats->invalidPackets++;
                             }
 
                         }
@@ -126,24 +125,24 @@ int read_pcap_file(const char *filename)
 
                             if(icmpStatus == 1){
                                 printf("ICMP Parser is Successful\n");
-                                stats.icmpPackets++;
+                                stats->icmpPackets++;
                             }
                             else{
                                 printf("ICMP Parser is not Successful\n");
-                                stats.invalidPackets++;
+                                stats->invalidPackets++;
                             }
 
                         }
                         else{
                             printf("Other IPv4 protocol: %u\n", iPv4.protocol);
-                            stats.otherPackets++;
+                            stats->otherPackets++;
 
                         }
                     }
                     }
                     else{
                         printf("There is an error parsing IPV4\n");
-                        stats.invalidPackets++;
+                        stats->invalidPackets++;
                     }
                 }
                 else {
@@ -155,7 +154,7 @@ int read_pcap_file(const char *filename)
             else {
                 printf("Failed to parse Ethernet packet status: %d\n", status);
                 
-                stats.invalidPackets++;
+                stats->invalidPackets++;
 
                 }
             }
@@ -177,7 +176,14 @@ int read_pcap_file(const char *filename)
 
     pcap_close(capture);
 
-    printNetworkStats(&stats);
+    printNetworkStats(stats);
 
     return final_status; 
+}
+
+int read_pcap_file(const char *filename)
+{
+    NetworkStats stats = {0};
+
+    return read_pcap_file_with_stats(filename, &stats);
 }
