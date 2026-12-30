@@ -10,6 +10,8 @@
 /parser_test
 /pcap_check
 /capture_test_all
+/gui_test
+/network_analyzer
 
 # Libraries
 *.a

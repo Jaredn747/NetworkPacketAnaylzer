@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <pcap/pcap.h>
 #include "capture.h"
